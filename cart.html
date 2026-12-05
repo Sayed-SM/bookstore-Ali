@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سلة الشراء — مكتبة الصفحات</title>
+<meta name="description" content="راجع كتبك في سلة الشراء، وعدّل الكميات أو احذف ما لا تحتاج إليه.">
+<link rel="stylesheet" href="css/polish.css">
+</head>
+<body>
+<header id="siteHeader"></header>
+<main>
+<section class="section">
+  <h1 class="section-title">سلة الشراء</h1>
+  <div id="cartArea"></div>
+</section>
+</main>
+<footer class="footer-split">
+  <div class="footer-photo"></div>
+  <div class="footer-menu">
+    <a href="index.html">الرئيسية</a>
+    <a href="books.html">الكتب</a>
+    <a href="offers.html">العروض</a>
+    <a href="about.html">من نحن</a>
+    <a href="contact.html">تواصل</a>
+    <div class="footer-meta"><span>© 2026 مكتبة الصفحات</span></div>
+  </div>
+</footer>
+<script src="js/data.js"></script>
+<script src="js/polish.js"></script>
+<script>
+renderHeader('books');
+function renderCart() {
+  const c = cartGet();
+  const area = document.getElementById('cartArea');
+  if (!c.length) { area.innerHTML = '<div class="empty-state">السلة فارغة</div>'; return; }
+  let rows = c.map(i => {
+    const b = bookById(i.id);
+    if (!b) return '';
+    return `<tr>
+      <td><a href="book.html?id=${b.id}">${b.title}</a><br><span style="color:var(--muted); font-size:var(--step-small);">${b.author}</span></td>
+      <td>${formatPrice(i.unitPrice ?? b.price)}</td>
+      <td><input class="qty-input" type="number" min="1" max="${b.stock}" value="${i.qty}" data-id="${b.id}"></td>
+      <td>${formatPrice((i.unitPrice ?? b.price) * i.qty)}</td>
+      <td><button class="btn btn-outline" data-remove="${b.id}">حذف</button></td>
+    </tr>`;
+  }).join('');
+  area.innerHTML = `
+    <table class="cart-table">
+      <thead><tr><th>الكتاب</th><th>السعر</th><th>الكمية</th><th>المجموع</th><th></th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div class="cart-actions">
+      <p style="font-size:var(--step-lead);">المجموع: <span style="color:var(--accent);">${formatPrice(cartTotal())}</span></p>
+      <div>
+        <button class="btn btn-outline" id="clearBtn">إفراغ السلة</button>
+        <a class="btn" href="checkout.html">إتمام الشراء</a>
+      </div>
+    </div>
+  `;
+  area.querySelectorAll('input[data-id]').forEach(inp => {
+    inp.addEventListener('change', () => {
+      const id = Number(inp.dataset.id);
+      const c = cartGet();
+      const i = c.find(x => x.id === id);
+    if (i) { const book = bookById(id); i.qty = Math.min(book ? book.stock : 99, Math.max(1, parseInt(inp.value) || 1)); cartSave(c); renderCart(); }
+    });
+  });
+  area.querySelectorAll('button[data-remove]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = Number(btn.dataset.remove);
+      cartSave(cartGet().filter(x => x.id !== id));
+      renderCart();
+      updateCartBadge();
+    });
+  });
+  document.getElementById('clearBtn').addEventListener('click', () => {
+    cartSave([]);
+    renderCart();
+    updateCartBadge();
+  });
+}
+renderCart();
+</script>
+</body>
+</html>

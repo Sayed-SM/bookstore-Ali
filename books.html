@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الكتب — مكتبة الصفحات</title>
+<meta name="description" content="تصفّح كتب مكتبة الصفحات وابحث بالعنوان أو المؤلف، ثم صفِّ النتائج حسب التصنيف والسعر والمخزون.">
+<link rel="stylesheet" href="css/polish.css">
+</head>
+<body>
+<header id="siteHeader"></header>
+<main>
+<section class="section">
+  <div class="catalog-heading"><h1 class="section-title">كتالوج الكتب</h1><p class="catalog-count" id="resultCount"></p></div>
+  <div class="categories-row" id="catRow"></div>
+  <div class="catalog-tools">
+    <input type="search" id="q" class="catalog-search" aria-label="ابحث بالعنوان أو المؤلف" placeholder="ابحث بالعنوان أو المؤلف">
+    <select id="sort" aria-label="ترتيب الكتب">
+      <option value="default">ترتيب افتراضي</option>
+      <option value="price-asc">السعر: من الأقل</option>
+      <option value="price-desc">السعر: من الأعلى</option>
+      <option value="stock">الأكثر مخزوناً</option>
+    </select>
+  </div>
+  <div class="grid-books" id="grid"></div>
+  <div id="empty" class="empty-state" style="display:none;">لا توجد نتائج</div>
+</section>
+</main>
+<footer class="footer-split">
+  <div class="footer-photo"></div>
+  <div class="footer-menu">
+    <a href="index.html">الرئيسية</a>
+    <a href="books.html">الكتب</a>
+    <a href="offers.html">العروض</a>
+    <a href="about.html">من نحن</a>
+    <a href="contact.html">تواصل</a>
+    <div class="footer-meta"><span>© 2026 مكتبة الصفحات</span></div>
+  </div>
+</footer>
+<script src="js/data.js"></script>
+<script src="js/polish.js"></script>
+<script>
+renderHeader('books');
+const params = new URLSearchParams(location.search);
+const catRow = document.getElementById('catRow');
+let activeCat = params.get('cat') || 'all';
+CATEGORIES.forEach(c => {
+  const a = document.createElement('a');
+  a.className = 'cat-chip' + (activeCat===c.id?' active':'');
+  a.setAttribute('aria-label', c.name);
+  a.href = 'books.html?cat=' + c.id;
+  a.innerHTML = `${proCategoryIcon(c.id)}<span>${c.name}</span>`;
+  catRow.appendChild(a);
+});
+const allChip = document.createElement('a');
+allChip.className = 'cat-chip' + (activeCat==='all'?' active':'');
+allChip.setAttribute('aria-label', 'كل الكتب');
+allChip.href = 'books.html';
+allChip.innerHTML = `${proCategoryIcon('novels')}<span>الكل</span>`;
+catRow.prepend(allChip);
+
+const grid = document.getElementById('grid');
+const empty = document.getElementById('empty');
+const q = document.getElementById('q');
+const sort = document.getElementById('sort');
+if (params.get('q')) q.value = params.get('q');
+
+function render() {
+  let list = [...BOOKS];
+  if (activeCat !== 'all') list = list.filter(b => b.cat === activeCat);
+  const query = q.value.trim().toLowerCase();
+  if (query) list = list.filter(b => (b.title + ' ' + b.author + ' ' + catName(b.cat)).toLowerCase().includes(query));
+  const s = sort.value;
+  if (s === 'price-asc') list.sort((a,b)=>a.price-b.price);
+  if (s === 'price-desc') list.sort((a,b)=>b.price-a.price);
+  if (s === 'stock') list.sort((a,b)=>b.stock-a.stock);
+  grid.innerHTML = list.map(bookCard).join('');
+  document.getElementById('resultCount').textContent = `يعرض ${new Intl.NumberFormat('ar-EG').format(list.length)} كتاب`;
+  empty.style.display = list.length ? 'none' : 'block';
+}
+q.addEventListener('input', render);
+sort.addEventListener('change', render);
+render();
+</script>
+</body>
+</html>

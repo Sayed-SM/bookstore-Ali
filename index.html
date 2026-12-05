@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مكتبة الصفحات</title>
+<meta name="description" content="اكتشف روايات وكتباً في العلوم والتاريخ وتطوير الذات والأطفال. ابحث عن كتابك القادم في مكتبة الصفحات.">
+<link rel="stylesheet" href="css/polish.css">
+</head>
+<body>
+<header id="siteHeader"></header>
+<main>
+<section class="hero">
+  <div class="hero-sticky">
+    <div class="hero-art" id="heroArt" aria-hidden="true"></div>
+    <div class="hero-note"><strong>٢٤</strong><span>عنواناً جاهزاً</span></div>
+  </div>
+  <div class="hero-sheet">
+    <div class="hero-nav">
+      <a href="about.html">من نحن</a>
+      <span class="wordmark">مكتبة الصفحات</span>
+      <a href="contact.html">تواصل</a>
+    </div>
+    <h1 class="hero-headline">كتابٌ جديد، أفقٌ أوسع</h1>
+    <p class="hero-sub">روايات وأفكار وكتب تستحق وقتك. تصفّح مجموعتنا واختر العنوان الذي يشبه فضولك.</p>
+    <a class="btn hero-cta" href="books.html">اكتشف الكتب</a>
+  </div>
+</section>
+
+<section class="section categories-section">
+  <h2 class="section-title">التصنيفات</h2>
+  <div class="categories-row" id="catRow"></div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">مختارات المحرر</h2>
+  <div class="grid-books" id="featured"></div>
+</section>
+
+<section class="section features">
+  <div class="feature-block">
+    <h3>بحث وتصنيف</h3>
+    <p>ابحث بالعنوان أو المؤلف أو التصنيف، وقم بالفلترة حسب السعر والمخزون.</p>
+  </div>
+  <div class="feature-block">
+    <h3>سلة سلسة</h3>
+    <p>أضف الكتب بضغطة واحدة، وغيّر الكمية في أي وقت، مع حفظ تلقائي للسلة.</p>
+  </div>
+  <div class="feature-block">
+    <h3>عروض تجريبية</h3>
+    <p>تُطبق الخصومات على عناوين مختارة، مع تنبيه واضح إلى أنها بيانات تجريبية.</p>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">قراءات مقترحة</h2>
+  <div class="grid-books" id="bestsellers"></div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">أسئلة شائعة</h2>
+  <div class="faq-cols">
+    <p><span class="q">كيف أبحث عن كتاب؟</span> استخدم شريط البحث في الأعلى أو صفحة الكتب مع فلاتر التصنيف.</p>
+    <p><span class="q">كم يستغرق التوصيل؟</span> تفاصيل التوصيل الفعلية تُحدَّد عند تجهيز المتجر وربطه بخدمة الشحن.</p>
+    <p><span class="q">هل يمكن إرجاع كتاب؟</span> سياسة الاستبدال والاسترجاع تحتاج إلى تحديدها قبل إطلاق المتجر.</p>
+    <p><span class="q">ما طرق الدفع؟</span> صفحة الدفع الحالية نموذج تجريبي ولا تعالج بطاقات أو مدفوعات حقيقية.</p>
+    <p><span class="q">هل الأسعار نهائية؟</span> الأسعار والمخزون المعروضان بيانات تجريبية قابلة للتعديل.</p>
+    <p><span class="q">كيف أتتبع الطلب؟</span> يلزم ربط الموقع بنظام طلبات لإرسال حالة الشحن والتتبع.</p>
+  </div>
+</section>
+
+<section class="cta-band">
+  <p>ابدأ رحلتك في القراءة اليوم.</p>
+  <a class="btn" style="background:var(--bg); color:var(--accent);" href="books.html">تصفح جميع الكتب</a>
+</section>
+
+</main>
+<footer class="footer-split">
+  <div class="footer-photo"></div>
+  <div class="footer-menu">
+    <a href="index.html">الرئيسية</a>
+    <a href="books.html">الكتب</a>
+    <a href="offers.html">العروض</a>
+    <a href="about.html">من نحن</a>
+    <a href="contact.html">تواصل</a>
+    <div class="footer-meta">
+      <span>© 2026 مكتبة الصفحات</span>
+      <span>كتالوج عربي تجريبي</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/polish.js"></script>
+<script>
+renderHeader('home');
+const heroArt = document.getElementById('heroArt');
+heroArt.innerHTML = [BOOKS[8], BOOKS[0], BOOKS[12]].map(book => `<div class="hero-book"><img src="${googleBookCover(book)}" alt=""></div>`).join('');
+const catRow = document.getElementById('catRow');
+CATEGORIES.forEach(c => { catRow.innerHTML += `<a class="cat-chip" href="books.html?cat=${c.id}">${proCategoryIcon(c.id)}<span>${c.name}</span></a>`; });
+const featured = BOOKS.slice(0, 6);
+document.getElementById('featured').innerHTML = featured.map(bookCard).join('');
+const best = [...BOOKS].sort((a,b)=>b.stock-a.stock).slice(0,6);
+document.getElementById('bestsellers').innerHTML = best.map(bookCard).join('');
+</script>
+</body>
+</html>

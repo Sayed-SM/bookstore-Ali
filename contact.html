@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تواصل — مكتبة الصفحات</title>
+<meta name="description" content="أرسل رسالة إلى مكتبة الصفحات باستخدام نموذج التواصل التوضيحي.">
+<link rel="stylesheet" href="css/polish.css">
+</head>
+<body>
+<header id="siteHeader"></header>
+<main>
+<section class="section">
+  <h1 class="section-title">تواصل معنا</h1>
+  <div class="contact-layout">
+    <form class="form-stack" id="contactForm">
+      <label>الاسم<input required autocomplete="name" class="field" name="name"></label>
+      <label>البريد الإلكتروني<input required type="email" autocomplete="email" class="field" name="email"></label>
+      <label>رسالتك<textarea required class="field" name="message" rows="5"></textarea></label>
+      <p class="form-note">نموذج تجريبي، لا يرسل الرسائل إلى جهة فعلية.</p>
+      <button class="btn" type="submit">إعداد رسالة</button>
+    </form>
+    <div>
+      <h2 class="section-title">يسعدنا سماعك</h2>
+      <p class="form-note">اكتب رسالتك وسنجهزها في تطبيق البريد على جهازك. لم يتم إعداد بريد دعم أو خدمة إرسال تلقائي لهذا النموذج.</p>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="footer-split">
+  <div class="footer-photo"></div>
+  <div class="footer-menu">
+    <a href="index.html">الرئيسية</a>
+    <a href="books.html">الكتب</a>
+    <a href="offers.html">العروض</a>
+    <a href="about.html">من نحن</a>
+    <a href="contact.html">تواصل</a>
+    <div class="footer-meta"><span>© 2026 مكتبة الصفحات</span></div>
+  </div>
+</footer>
+<script src="js/data.js"></script>
+<script src="js/polish.js"></script>
+<script>
+renderHeader('contact');
+document.getElementById('contactForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const form = new FormData(event.currentTarget);
+  const subject = encodeURIComponent('رسالة إلى مكتبة الصفحات');
+  const body = encodeURIComponent(`الاسم: ${form.get('name')}\nالبريد: ${form.get('email')}\n\n${form.get('message')}`);
+  location.href = `mailto:?subject=${subject}&body=${body}`;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تفاصيل كتاب — مكتبة الصفحات</title>
+<meta name="description" content="اقرأ تفاصيل الكتاب وسعره ومخزونه، ثم أضفه إلى سلة مكتبة الصفحات.">
+<link rel="stylesheet" href="css/polish.css">
+</head>
+<body>
+<header id="siteHeader"></header>
+<main>
+<div class="detail-layout" id="detail"></div>
+<section class="section">
+  <h2 class="section-title">قد يعجبك أيضاً</h2>
+  <div class="grid-books" id="related"></div>
+</section>
+</main>
+<footer class="footer-split">
+  <div class="footer-photo"></div>
+  <div class="footer-menu">
+    <a href="index.html">الرئيسية</a>
+    <a href="books.html">الكتب</a>
+    <a href="offers.html">العروض</a>
+    <a href="about.html">من نحن</a>
+    <a href="contact.html">تواصل</a>
+    <div class="footer-meta"><span>© 2026 مكتبة الصفحات</span></div>
+  </div>
+</footer>
+<script src="js/data.js"></script>
+<script src="js/polish.js"></script>
+<script>
+renderHeader('books');
+const params = new URLSearchParams(location.search);
+const id = params.get('id');
+const b = bookById(id);
+const detail = document.getElementById('detail');
+if (b) {
+  detail.innerHTML = `
+    <div class="detail-cover"><img src="${googleBookCover(b)}" alt="غلاف كتاب ${proEscape(b.title)} من Google Books" width="600" height="760" onerror="this.hidden=true"></div>
+    <div class="detail-info">
+      <p style="color:var(--muted); font-size:var(--step-small); margin-bottom:8px;">${catName(b.cat)}</p>
+      <h1>${b.title}</h1>
+      <p class="detail-meta">${b.author}</p>
+      <a class="cover-source" href="${googleBookLink(b)}" target="_blank" rel="noopener noreferrer">مصدر الغلاف والطبعة: Google Books</a>
+      <p class="detail-desc">${b.desc}</p>
+      <p class="detail-price">${formatPrice(b.price)}</p>
+      <p style="color:var(--muted); font-size:var(--step-small); margin-bottom:16px;">المخزون: ${b.stock} نسخة</p>
+      <div class="qty-row">
+        <input type="number" id="qty" class="qty-input" value="1" min="1" max="${b.stock}">
+        <button class="btn" id="addBtn">أضف إلى السلة</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('addBtn').addEventListener('click', () => {
+    const q = parseInt(document.getElementById('qty').value) || 1;
+    addToCart(b.id, q);
+  });
+  const related = BOOKS.filter(x => x.cat === b.cat && x.id !== b.id).slice(0,4);
+  document.getElementById('related').innerHTML = related.map(bookCard).join('');
+} else {
+  detail.innerHTML = '<div class="empty-state">الكتاب غير موجود</div>';
+}
+</script>
+</body>
+</html>

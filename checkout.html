@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إتمام الشراء — مكتبة الصفحات</title>
+<meta name="description" content="راجع ملخص سلة الشراء وجرّب نموذج الطلب التوضيحي لمكتبة الصفحات.">
+<link rel="stylesheet" href="css/polish.css">
+</head>
+<body>
+<header id="siteHeader"></header>
+<main>
+<section class="section">
+  <h1 class="section-title">إتمام الشراء</h1>
+  <div class="checkout-layout">
+    <form id="checkoutForm" class="form-stack">
+      <h2 class="section-title">بيانات التوصيل</h2>
+      <label>الاسم الكامل<input required autocomplete="name" class="field" name="name"></label>
+      <label>رقم الهاتف<input required autocomplete="tel" inputmode="tel" class="field" name="phone"></label>
+      <label>البريد الإلكتروني<input required autocomplete="email" type="email" class="field" name="email"></label>
+      <label>العنوان بالتفصيل<textarea required autocomplete="street-address" class="field" name="address" rows="3"></textarea></label>
+      <label>طريقة الدفع<select class="field" name="payment"><option>الدفع عند الاستلام</option></select></label>
+      <p class="form-note">هذه تجربة توضيحية. لن يتم إرسال بياناتك أو إنشاء طلب فعلي.</p>
+      <button class="btn" type="submit">تأكيد الطلب التجريبي</button>
+    </form>
+    <div class="checkout-summary">
+      <h2>ملخص الطلب</h2>
+      <div id="summary"></div>
+      <p style="margin-top:16px; font-size:var(--step-lead);">المجموع: <span style="color:var(--accent);" id="total"></span></p>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="footer-split">
+  <div class="footer-photo"></div>
+  <div class="footer-menu">
+    <a href="index.html">الرئيسية</a>
+    <a href="books.html">الكتب</a>
+    <a href="offers.html">العروض</a>
+    <a href="about.html">من نحن</a>
+    <a href="contact.html">تواصل</a>
+    <div class="footer-meta"><span>© 2026 مكتبة الصفحات</span></div>
+  </div>
+</footer>
+<script src="js/data.js"></script>
+<script src="js/polish.js"></script>
+<script>
+renderHeader('books');
+const c = cartGet();
+const summary = document.getElementById('summary');
+if (!c.length) document.getElementById('checkoutForm').insertAdjacentHTML('afterbegin', '<p class="form-note">أضف كتاباً إلى سلتك أولاً للمتابعة.</p>');
+summary.innerHTML = c.map(i => {
+  const b = bookById(i.id);
+  if (!b) return '';
+  return `<div class="price-row"><span class="name">${b.title} × ${i.qty}</span><span class="price">${formatPrice((i.unitPrice ?? b.price) * i.qty)}</span></div>`;
+}).join('') || '<p style="color:var(--muted);">السلة فارغة</p>';
+document.getElementById('total').textContent = formatPrice(cartTotal());
+document.getElementById('checkoutForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!cartGet().length) { showToast('السلة فارغة. أضف كتاباً للمتابعة.'); return; }
+  alert('تم إرسال الطلب التجريبي بنجاح. هذا الموقع لا ينشئ طلبات حقيقية.');
+});
+</script>
+</body>
+</html>
